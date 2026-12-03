@@ -1,0 +1,25 @@
+flutter/ephemeral
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub/
+build/
+
+# IDE
+.idea/
+.vscode/
+
+# Environment dan rahasia
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
