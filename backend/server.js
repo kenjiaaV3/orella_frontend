@@ -1,8 +1,12 @@
+
 require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
+
 const app = express();
+
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const productRoutes = require('./routes/productRoutes');
@@ -10,11 +14,12 @@ const orderRoutes = require('./routes/orderRoutes');
 const favoriteRoutes = require('./routes/favorite');
 const userRoutes = require('./routes/userRoutes');
 
-
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
@@ -42,12 +47,12 @@ app.get('/api/test-db', async (req, res) => {
             message: 'Database berhasil terhubung',
             database: result[0].database_name
         });
-
     } catch (error) {
+        console.error('Database error:', error.message);
+
         res.status(500).json({
             success: false,
-            message: 'Database gagal terhubung',
-            error: error.message
+            message: 'Database gagal terhubung'
         });
     }
 });
@@ -65,32 +70,40 @@ app.use((err, req, res, next) => {
         });
     }
 
-    res.status(400).json({
+    res.status(500).json({
         success: false,
         message: err.message || 'Terjadi kesalahan pada server'
     });
 });
 
-// Menjalankan server
-const PORT = process.env.PORT || 3000;
+// Export Express app untuk Vercel
+module.exports = app;
 
-const startServer = async () => {
-    try {
-        const connection = await db.getConnection();
+// Jalankan server hanya ketika di lokal
+if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 3000;
 
-        console.log('MySQL berhasil terhubung!');
+    const startServer = async () => {
+        try {
+            const connection = await db.getConnection();
 
-        connection.release();
+            console.log('MySQL berhasil terhubung!');
 
-        app.listen(PORT, () => {
-            console.log(`ORELLA API berjalan di port ${PORT}`);
-            console.log(`http://localhost:${PORT}`);
-        });
+            connection.release();
 
-    } catch (error) {
-        console.error('Koneksi database gagal:', error.message);
-        process.exit(1);
-    }
-};
+            app.listen(PORT, () => {
+                console.log(`ORELLA API berjalan di port ${PORT}`);
+                console.log(`http://localhost:${PORT}`);
+            });
+        } catch (error) {
+            console.error(
+                'Koneksi database gagal:',
+                error.message
+            );
 
-startServer();
+            process.exit(1);
+        }
+    };
+
+    startServer();
+}
